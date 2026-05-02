@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мій Гардероб ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3EE;
+    --warm-white: #FDFAF7;
+    --charcoal: #1C1C1E;
+    --muted: #8A8580;
+    --accent: #C9A96E;
+    --accent-light: #E8D5B0;
+    --blush: #E8C4B8;
+    --border: #E2DAD0;
+    --card-bg: #FFFFFF;
+    --shadow: rgba(28,28,30,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--charcoal);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 2px;
+  }
+
+  .logo span { color: var(--accent); font-style: italic; }
+
+  .nav-pills { display: flex; gap: 8px; }
+
+  .nav-pill {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .nav-pill.active, .nav-pill:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--charcoal);
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .upload-section {
+    background: var(--card-bg);
+    border: 2px dashed var(--border);
+    border-radius: 24px;
+    padding: 60px 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upload-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent-light) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .upload-section:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 20px 60px var(--shadow);
+  }
+
+  .upload-section:hover::before { opacity: 0.3; }
+
+  .upload-icon { font-size: 56px; margin-bottom: 16px; display: block; }
+
+  .upload-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    margin-bottom: 8px;
+  }
+
+  .upload-sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+  .upload-btn {
+    display: inline-block;
+    padding: 14px 32px;
+    background: var(--charcoal);
+    color: var(--cream);
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .upload-btn:hover { background: var(--accent); color: var(--charcoal); }
+
+  #fileInput { display: none; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    margin-top: 40px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+  }
+
+  .section-count { color: var(--muted); font-size: 13px; }
+
+  .wardrobe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .clothing-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 2px 12px var(--shadow);
+    border: 2px solid transparent;
+  }
+
+  .clothing-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px var(--shadow);
+  }
+
+  .clothing-card.selected { border-color: var(--accent); }
+
+  .clothing-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: white;
+    z-index: 2;
+  }
+
+  .card-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
+
+  .card-info { padding: 12px 14px; }
+
+  .card-category {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .card-name { font-size: 13px; color: var(--charcoal); font-weight: 400; line-height: 1.4; }
+
+  .card-delete {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 28px;
+    height: 28px;
+    background: rgba(255,255,255,0.9);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 2;
+  }
+
+  .clothing-card:hover .card-delete { opacity: 1; }
+
+  .ai-panel {
+    background: var(--charcoal);
+    border-radius: 24px;
+    padding: 32px;
+    color: var(--cream);
+    margin-top: 32px;
+  }
+
+  .ai-panel-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    margin-bottom: 8px;
+  }
+
+  .ai-panel-sub { color: rgba(255,255,255,0.5); font-size: 13px; margin-bottom: 24px; }
+
+  .selected-preview {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    min-height: 60px;
+  }
+
+  .selected-thumb {
+    width: 56px;
+    height: 70px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+  }
+
+  .selected-placeholder {
+    color: rgba(255,255,255,0.3);
+    font-size: 13px;
+    align-self: center;
+    font-style: italic;
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: var(--charcoal);
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.3px;
+  }
+
+  .generate-btn:hover { background: #D4B07E; transform: translateY(-1px); }
+  .generate-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .ai-result {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 28px;
+    margin-top: 24px;
+    border: 1px solid var(--border);
+    display: none;
+  }
+
+  .ai-result.visible { display: block; animation: fadeSlideUp 0.4s ease; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .outfit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .outfit-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+  }
+
+  .save-outfit-btn {
+    padding: 8px 20px;
+    background: transparent;
+    border: 1px solid var(--charcoal);
+    border-radius: 100px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .save-outfit-btn:hover { background: var(--charcoal); color: var(--cream); }
+
+  .outfit-grid { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+
+  .outfit-item { text-align: center; flex: 1; min-width: 80px; }
+
+  .outfit-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; margin-bottom: 6px; }
+
+  .outfit-item-name { font-size: 11px; color: var(--muted); }
+
+  .ai-advice {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 18px 20px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--charcoal);
+    border-left: 3px solid var(--accent);
+  }
+
+  .ai-advice strong { color: var(--accent); font-weight: 500; }
+
+  .outfits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .outfit-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px var(--shadow);
+    transition: all 0.3s;
+  }
+
+  .outfit-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px var(--shadow); }
+
+  .outfit-card-imgs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 4px;
+    padding: 12px;
+  }
+
+  .outfit-card-img { aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; width: 100%; }
+
+  .outfit-card-body { padding: 16px 18px; }
+
+  .outfit-card-date { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+  .outfit-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    margin-bottom: 8px;
+  }
+
+  .outfit-card-text { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .outfit-delete-btn {
+    margin: 0 18px 14px;
+    padding: 8px;
+    width: calc(100% - 36px);
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--muted);
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .outfit-delete-btn:hover { border-color: #ff6b6b; color: #ff6b6b; }
+
+  .empty-state { text-align: center; padding: 80px 40px; color: var(--muted); }
+  .empty-state-icon { font-size: 48px; margin-bottom: 16px; }
+
+  .empty-state-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+
+  .loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+
+  .loading-dots span {
+    width: 6px;
+    height: 6px;
+    background: var(--charcoal);
+    border-radius: 50%;
+    animation: bounce 1.2s ease infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-size: 14px;
+    z-index: 1000;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 640px) {
+    header { padding: 16px 20px; }
+    .logo { font-size: 22px; }
+    .nav-pill { padding: 6px 14px; font-size: 12px; }
+    .container { padding: 24px 16px; }
+    .upload-section { padding: 40px 20px; }
+    .wardrobe-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">my <span>closet</span> ✦</div>
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="switchTab('wardrobe', event)">Гардероб</button>
+    <button class="nav-pill" onclick="switchTab('outfits', event)">Образи</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div id="tab-wardrobe" class="tab-content active">
+
+    <div class="upload-section" onclick="document.getElementById('fileInput').click()" id="uploadZone">
+      <span class="upload-icon">📸</span>
+      <div class="upload-title">Додай свої речі</div>
+      <div class="upload-sub">Сфотографуй одяг на білому фоні або просто так — ШІ сам розбереться</div>
+      <div class="upload-btn">Вибрати фото</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+
+    <div id="wardrobeSection" style="display:none">
+      <div class="section-header">
+        <div class="section-title">Мої речі</div>
+        <div class="section-count" id="itemCount">0 речей</div>
+      </div>
+      <div class="wardrobe-grid" id="wardrobeGrid"></div>
+    </div>
+
+    <div class="ai-panel" id="aiPanel" style="display:none">
+      <div class="ai-panel-title">✦ Скласти образ</div>
+      <div class="ai-panel-sub">Вибери 2–5 речей вище і я підберу комбінацію та дам поради стиліста</div>
+      <div class="selected-preview" id="selectedPreview">
+        <span class="selected-placeholder">Ще нічого не вибрано — клікни на речі вище</span>
+      </div>
+      <button class="generate-btn" id="generateBtn" onclick="generateOutfit()" disabled>
+        Створити образ ✦
+      </button>
+    </div>
+
+    <div class="ai-result" id="aiResult">
+      <div class="outfit-header">
+        <div class="outfit-label">Твій образ</div>
+        <button class="save-outfit-btn" onclick="saveOutfit()">💾 Зберегти</button>
+      </div>
+      <div class="outfit-grid" id="outfitGrid"></div>
+      <div class="ai-advice" id="aiAdvice"></div>
+    </div>
+
+  </div>
+
+  <div id="tab-outfits" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">Збережені образи</div>
+    </div>
+    <div id="outfitsContainer"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let wardrobe = JSON.parse(localStorage.getItem('wardrobe') || '[]');
+  let savedOutfits = JSON.parse(localStorage.getItem('savedOutfits') || '[]');
+  let selectedIds = new Set();
+  let currentOutfitItems = [];
+  let currentAdvice = '';
+
+  renderWardrobe();
+  renderOutfits();
+
+  function switchTab(tab, event) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (event && event.target) event.target.classList.add('active');
+    if (tab === 'outfits') renderOutfits();
+  }
+
+  document.getElementById('fileInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files);
+    for (const file of files) {
+      const base64 = await toBase64(file);
+      const item = {
+        id: Date.now() + Math.random(),
+        base64,
+        name: file.name.replace(/\.[^.]+$/, ''),
+        category: '',
+        description: ''
+      };
+      try {
+        const identified = await identifyClothing(base64);
+        item.category = identified.category;
+        item.name = identified.name;
+        item.description = identified.description;
+      } catch(e) {
+        item.category = 'Одяг';
+      }
+      wardrobe.push(item);
+    }
+    saveWardrobe();
+    renderWardrobe();
+    e.target.value = '';
+    showToast('✦ Додано до гардеробу!');
+  });
+
+  const uploadZone = document.getElementById('uploadZone');
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.style.borderColor = 'var(--accent)'; });
+  uploadZone.addEventListener('dragleave', () => { uploadZone.style.borderColor = 'var(--border)'; });
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.style.borderColor = 'var(--border)';
+    const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+    if (files.length) {
+      const dt = new DataTransfer();
+      files.forEach(f => dt.items.add(f));
+      document.getElementById('fileInput').files = dt.files;
+      document.getElementById('fileInput').dispatchEvent(new Event('change'));
+    }
+  });
+
+  async function identifyClothing(base64) {
+    const mediaType = base64.startsWith('data:image/png') ? 'image/png' :
+                      base64.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+    const pureBase64 = base64.split(',')[1];
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 200,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: mediaType, data: pureBase64 } },
+            { type: 'text', text: 'Опиши цю річ одягу коротко. Відповідай ТІЛЬКИ у форматі JSON (без markdown): {"category": "тип (наприклад: Топ, Джинси, Сукня, Куртка, Взуття тощо)", "name": "коротка назва українською (2-4 слова)", "description": "колір і стиль одним реченням"}' }
+          ]
+        }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content?.find(b => b.type === 'text')?.text || '{}';
+    return JSON.parse(text.replace(/```json|```/g, '').trim());
+  }
+
+  function renderWardrobe() {
+    const grid = document.getElementById('wardrobeGrid');
+    const section = document.getElementById('wardrobeSection');
+    const aiPanel = document.getElementById('aiPanel');
+    const count = document.getElementById('itemCount');
+    grid.innerHTML = '';
+    if (wardrobe.length === 0) {
+      section.style.display = 'none';
+      aiPanel.style.display = 'none';
+      return;
+    }
+    section.style.display = 'block';
+    aiPanel.style.display = 'block';
+    count.textContent = `${wardrobe.length} ${pluralUA(wardrobe.length, 'річ', 'речі', 'речей')}`;
+    wardrobe.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'clothing-card' + (selectedIds.has(item.id) ? ' selected' : '');
+      card.innerHTML = `
+        <button class="card-delete" onclick="deleteItem(event, ${JSON.stringify(item.id)})">✕</button>
+        <img class="card-img" src="${item.base64}" alt="${item.name}" loading="lazy">
+        <div class="card-info">
+          <div class="card-category">${item.category || 'Одяг'}</div>
+          <div class="card-name">${item.name || 'Без назви'}</div>
+        </div>
+      `;
+      card.onclick = (e) => {
+        if (e.target.classList.contains('card-delete')) return;
+        toggleSelect(item.id);
+      };
+      grid.appendChild(card);
+    });
+    updateSelectedPreview();
+  }
+
+  function toggleSelect(id) {
+    if (selectedIds.has(id)) {
+      selectedIds.delete(id);
+    } else {
+      if (selectedIds.size >= 5) { showToast('Максимум 5 речей для образу'); return; }
+      selectedIds.add(id);
+    }
+    renderWardrobe();
+  }
+
+  function updateSelectedPreview() {
+    const preview = document.getElementById('selectedPreview');
+    const btn = document.getElementById('generateBtn');
+    const selected = wardrobe.filter(i => selectedIds.has(i.id));
+    if (selected.length === 0) {
+      preview.innerHTML = '<span class="selected-placeholder">Ще нічого не вибрано — клікни на речі вище</span>';
+      btn.disabled = true;
+    } else {
+      preview.innerHTML = selected.map(i => `<img class="selected-thumb" src="${i.base64}" alt="${i.name}">`).join('');
+      btn.disabled = selected.length < 2;
+    }
+  }
+
+  async function generateOutfit() {
+    const selected = wardrobe.filter(i => selectedIds.has(i.id));
+    if (selected.length < 2) return;
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+    try {
+      const descriptions = selected.map(i => `${i.category}: ${i.name} — ${i.description}`).join('\n');
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 500,
+          messages: [{
+            role: 'user',
+            content: `Ти персональний стиліст. Ось речі з гардеробу:\n${descriptions}\n\nДай поради щодо цього образу українською мовою. Що з цим поєднується? Які аксесуари додати? Для якого виводу підходить? Чи є що прибрати з комбінації? Відповідай тепло та конкретно, 3-4 речення. Використовуй емодзі.`
+          }]
+        })
+      });
+      const data = await response.json();
+      const advice = data.content?.find(b => b.type === 'text')?.text || 'Чудовий образ!';
+      currentOutfitItems = selected;
+      currentAdvice = advice;
+      showOutfitResult(selected, advice);
+    } catch(e) {
+      showToast('Помилка — спробуй ще раз');
+    }
+    btn.disabled = false;
+    btn.innerHTML = 'Створити образ ✦';
+  }
+
+  function showOutfitResult(items, advice) {
+    const result = document.getElementById('aiResult');
+    const grid = document.getElementById('outfitGrid');
+    const adviceEl = document.getElementById('aiAdvice');
+    grid.innerHTML = items.map(i => `
+      <div class="outfit-item">
+        <img class="outfit-img" src="${i.base64}" alt="${i.name}">
+        <div class="outfit-item-name">${i.name}</div>
+      </div>
+    `).join('');
+    adviceEl.innerHTML = advice.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    result.classList.add('visible');
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function saveOutfit() {
+    if (!currentOutfitItems.length) return;
+    const outfit = {
+      id: Date.now(),
+      date: new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' }),
+      items: currentOutfitItems.map(i => ({ id: i.id, base64: i.base64, name: i.name })),
+      advice: currentAdvice,
+      title: generateOutfitTitle()
+    };
+    savedOutfits.unshift(outfit);
+    localStorage.setItem('savedOutfits', JSON.stringify(savedOutfits));
+    showToast('💾 Образ збережено!');
+  }
+
+  function generateOutfitTitle() {
+    const titles = ['Денний образ', 'Стильний лук', 'Мій вибір', 'Образ дня', 'Улюблена комбінація', 'Ідеальний аутфіт'];
+    return titles[Math.floor(Math.random() * titles.length)];
+  }
+
+  function renderOutfits() {
+    const container = document.getElementById('outfitsContainer');
+    if (savedOutfits.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">✨</div>
+          <div class="empty-state-title">Поки що немає збережених образів</div>
+          <div>Склади перший образ у вкладці «Гардероб»</div>
+        </div>`;
+      return;
+    }
+    container.innerHTML = `<div class="outfits-grid">${savedOutfits.map(outfit => `
+      <div class="outfit-card">
+        <div class="outfit-card-imgs">
+          ${outfit.items.map(i => `<img class="outfit-card-img" src="${i.base64}" alt="${i.name}">`).join('')}
+        </div>
+        <div class="outfit-card-body">
+          <div class="outfit-card-date">${outfit.date}</div>
+          <div class="outfit-card-title">${outfit.title}</div>
+          <div class="outfit-card-text">${outfit.advice?.substring(0, 120)}${outfit.advice?.length > 120 ? '...' : ''}</div>
+        </div>
+        <button class="outfit-delete-btn" onclick="deleteOutfit(${outfit.id})">Видалити образ</button>
+      </div>
+    `).join('')}</div>`;
+  }
+
+  function deleteItem(e, id) {
+    e.stopPropagation();
+    wardrobe = wardrobe.filter(i => i.id !== id);
+    selectedIds.delete(id);
+    saveWardrobe();
+    renderWardrobe();
+    showToast('Річ видалено');
+  }
+
+  function deleteOutfit(id) {
+    savedOutfits = savedOutfits.filter(o => o.id !== id);
+    localStorage.setItem('savedOutfits', JSON.stringify(savedOutfits));
+    renderOutfits();
+    showToast('Образ видалено');
+  }
+
+  function saveWardrobe() {
+    localStorage.setItem('wardrobe', JSON.stringify(wardrobe));
+  }
+
+  function toBase64(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function pluralUA(n, one, few, many) {
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} ${one}`;
+    if ([2,3,4].includes(mod10) && ![12,13,14].includes(mod100)) return `${n} ${few}`;
+    return `${n} ${many}`;
+  }
+</script>
+
+</body>
+</html>
